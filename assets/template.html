@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-palette="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[必填] Deck 標題</title>
+<!--
+  ppt-studio deck template · 單檔 HTML 橫向翻頁簡報
+  ────────────────────────────────────────────────
+  · 主題:改 <html data-palette="..."> — ink | alpine | noir | porcelain | terra
+    (只允許這 5 套,不接受自訂 hex;各主題變數見 references/themes.md)
+  · 內容:把 <section class="slide"> 填入下方 SLIDES_HERE 區
+  · 類名:本檔 <style> 是唯一類名真相源;缺類請在此補,不要於 slide 裡發明
+  · 快捷鍵:← → / 空白鍵 翻頁 · ESC 總覽 · B 低功耗 · G 網格 · Home/End
+  · 匯出:瀏覽器列印 → 存成 PDF(已內建 @page 1280×720)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,200;0,300;0,400;0,500;0,600;1,300&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============ 0. Reset ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+img{display:block;max-width:100%}
+ul,ol{list-style:none}
+a{color:inherit;text-decoration:none}
+
+/* ============ 1. Design tokens ============ */
+:root{
+  /* spacing scale (8px base) */
+  --s1:.5rem;--s2:.75rem;--s3:1rem;--s4:1.5rem;--s5:2rem;--s6:3rem;--s7:4rem;--s8:6rem;
+  /* type stacks (palette 決定 display 用哪一組) */
+  --serif:"Playfair Display","Noto Serif TC",serif;
+  --sans:"Inter","Noto Sans TC","Microsoft JhengHei","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  /* 動效 */
+  --ease:cubic-bezier(.22,.9,.24,1);
+}
+/* —— 5 套鎖定主題:只換這一層,禁止逐字自訂 —— */
+html[data-palette="ink"]{        /* 硯墨 · 編輯部衬線 · 人文/觀察/敘事 */
+  --paper:#f4f1ea;--ink:#1a1815;--dark-bg:#161411;--dark-fg:#ece8df;
+  --accent:#a4442c;--accent-on:#f4f1ea;
+  --grey-1:#e7e2d6;--grey-2:#b5ad9c;--grey-3:#6f6a5e;
+  --font-display:var(--serif);--font-body:var(--sans);
+  --radius:2px;--display-weight:600;
+}
+html[data-palette="alpine"]{     /* 瑞士 · 網格無衬線 · 科技/數據/工程 */
+  --paper:#fafaf7;--ink:#0c0c0c;--dark-bg:#0c0c0c;--dark-fg:#f2f2ee;
+  --accent:#1d39c4;--accent-on:#fafaf7;
+  --grey-1:#ecece8;--grey-2:#b9b9b2;--grey-3:#63635d;
+  --font-display:var(--sans);--font-body:var(--sans);
+  --radius:0px;--display-weight:200;
+}
+html[data-palette="noir"]{       /* 曜石 · 深色科技 · 發布會/AI 產品 */
+  --paper:#101216;--ink:#eef0f4;--dark-bg:#090a0d;--dark-fg:#eef0f4;
+  --accent:#37d2c5;--accent-on:#090a0d;
+  --grey-1:#1c1f26;--grey-2:#3a3f4b;--grey-3:#8b91a0;
+  --font-display:var(--sans);--font-body:var(--sans);
+  --radius:0px;--display-weight:200;
+}
+html[data-palette="porcelain"]{  /* 青瓷 · 冷白靛藍 · 研究/報告/教育 */
+  --paper:#f6f8f7;--ink:#17212b;--dark-bg:#17212b;--dark-fg:#e9eef2;
+  --accent:#2d5aa0;--accent-on:#f6f8f7;
+  --grey-1:#e4e9e7;--grey-2:#adb8b4;--grey-3:#5d6b6f;
+  --font-display:var(--sans);--font-body:var(--sans);
+  --radius:2px;--display-weight:300;
+}
+html[data-palette="terra"]{      /* 赭土 · 暖陶手感 · 品牌/文化/創意 */
+  --paper:#f1e8dc;--ink:#2b2016;--dark-bg:#241b12;--dark-fg:#eee3d3;
+  --accent:#c05621;--accent-on:#f1e8dc;
+  --grey-1:#e3d6c4;--grey-2:#b3a48e;--grey-3:#71624e;
+  --font-display:var(--serif);--font-body:var(--sans);
+  --radius:3px;--display-weight:600;
+}
+
+/* ============ 2. Deck & slide scaffolding ============ */
+html,body{height:100%}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:var(--font-body);font-weight:400;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+#deck{position:relative;width:100vw;height:100vh}
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  padding:7vh 6vw 9vh;              /* 底部 9vh 為導航安全區 */
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .45s var(--ease);
+  /* slide 局部 token,由 data-theme 覆寫 */
+  --bg:var(--paper);--fg:var(--ink);
+  background:var(--bg);color:var(--fg);
+}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto}
+.slide[data-theme="dark"],.slide[data-theme="hero-dark"]{--bg:var(--dark-bg);--fg:var(--dark-fg)}
+/* hero 頁:透出點陣/光暈裝飾,正文頁保持純底 */
+.slide[data-theme^="hero"]::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(color-mix(in srgb,var(--fg) 16%,transparent) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(120% 90% at 78% 18%,#000 0%,transparent 62%);
+  mask-image:radial-gradient(120% 90% at 78% 18%,#000 0%,transparent 62%);
+}
+.slide[data-theme^="hero"]::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(90% 70% at 82% 8%,color-mix(in srgb,var(--accent) 14%,transparent) 0%,transparent 60%);
+}
+.slide>*{position:relative;z-index:1}
+/* 頁腳 meta 列(頁碼 chip 由 JS 注入 .counter) */
+.slide__footer{
+  margin-top:auto;padding-top:var(--s4);
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-family:var(--mono);font-size:13px;letter-spacing:.08em;
+  color:color-mix(in srgb,var(--fg) 55%,transparent);text-transform:uppercase;
+}
+.nav-safe{margin-bottom:2vh}       /* 內容需貼底時的最後保險 */
+
+/* ============ 3. Typography ============ */
+/* 大字一律雙約束 min(vw,vh):16:9 屏 1vw≈1.78vh,只寫 vw 必溢出 */
+.t-hero{font-family:var(--font-display);font-weight:var(--display-weight);font-size:min(6.2vw,10.4vh);line-height:1.08;letter-spacing:-.01em}
+.t-statement{font-family:var(--font-display);font-weight:var(--display-weight);font-size:min(8.4vw,13.8vh);line-height:1.04;letter-spacing:-.015em}
+.t-title{font-family:var(--font-display);font-weight:var(--display-weight);font-size:min(3.6vw,6.4vh);line-height:1.16}
+.t-sub{font-size:min(1.9vw,3.4vh);font-weight:400;line-height:1.4;color:color-mix(in srgb,var(--fg) 78%,transparent)}
+.t-lead{font-size:min(1.55vw,2.9vh);font-weight:400;line-height:1.65;max-width:62ch}
+.t-body{font-size:clamp(16px,1.15vw,20px);line-height:1.7}
+.t-small{font-size:15px;font-weight:500;line-height:1.55}
+.t-kicker{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+.t-meta{font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:color-mix(in srgb,var(--fg) 55%,transparent)}
+.t-num{font-family:var(--font-display);font-weight:var(--display-weight);font-size:min(9vw,15vh);line-height:1;letter-spacing:-.02em}
+.t-quote{font-family:var(--font-display);font-weight:var(--display-weight);font-size:min(3.4vw,6vh);line-height:1.35;font-style:italic}
+.em{color:var(--accent);font-style:normal}
+.thin{font-weight:200}
+/* 標題緊接內容的呼吸:章節級標題與主內容間距下限 */
+.headroom{margin-bottom:min(5vh,var(--s6))}
+
+/* ============ 4. Grid & utilities ============ */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:min(2vw,var(--s5));row-gap:min(3.4vh,var(--s5));align-items:start}
+.span-2{grid-column:span 2}.span-3{grid-column:span 3}.span-4{grid-column:span 4}
+.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-7{grid-column:span 7}
+.span-8{grid-column:span 8}.span-9{grid-column:span 9}.span-10{grid-column:span 10}.span-12{grid-column:span 12}
+.cols-2{display:grid;grid-template-columns:1fr 1fr;gap:min(2vw,var(--s5))}
+.cols-3{display:grid;grid-template-columns:repeat(3,1fr);gap:min(2vw,var(--s5))}
+.cols-4{display:grid;grid-template-columns:repeat(4,1fr);gap:min(1.6vw,var(--s4))}
+.stack{display:flex;flex-direction:column;gap:var(--s3)}
+.stack-lg{display:flex;flex-direction:column;gap:var(--s5)}
+.row{display:flex;align-items:baseline;gap:var(--s4);flex-wrap:wrap}
+.center{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;flex:1}
+.fill{flex:1;display:flex;flex-direction:column;justify-content:center}  /* 內容區吃滿剩餘高度並垂直置中,避免貼頂失衡 */
+.center-mid{align-items:center;text-align:center}
+.rule{border:0;border-top:1px solid color-mix(in srgb,var(--fg) 22%,transparent)}
+.rule-accent{border:0;border-top:3px solid var(--accent);width:var(--s7)}
+
+/* ============ 5. Components ============ */
+/* 卡片:四種填充互斥,同組多卡必須同款 */
+.card{padding:var(--s4) var(--s4);border-radius:var(--radius);display:flex;flex-direction:column;gap:var(--s2)}
+.card--fill{background:color-mix(in srgb,var(--fg) 6%,var(--bg))}
+.card--line{border:1px solid color-mix(in srgb,var(--fg) 25%,transparent)}
+.card--ink{background:var(--fg);color:var(--bg)}
+.card--accent{background:var(--accent);color:var(--accent-on)}
+.card .t-kicker{font-size:12px}
+.card--ink .t-kicker,.card--accent .t-kicker{color:inherit;opacity:.75}
+/* 數據 stat */
+.stat{display:flex;flex-direction:column;gap:var(--s1)}
+.stat__value{font-family:var(--font-display);font-weight:var(--display-weight);font-size:min(4.6vw,8vh);line-height:1;letter-spacing:-.01em}
+.stat__value small{font-size:.4em;font-weight:400;margin-left:.1em}
+.stat__label{font-size:15px;font-weight:500;color:color-mix(in srgb,var(--fg) 78%,transparent)}
+.stat__note{font-family:var(--mono);font-size:13px;color:color-mix(in srgb,var(--fg) 52%,transparent)}
+/* 流程 steps */
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:min(1.6vw,var(--s4));counter-reset:step}
+.step{position:relative;padding-top:var(--s4);border-top:1px solid color-mix(in srgb,var(--fg) 25%,transparent);display:flex;flex-direction:column;gap:var(--s2)}
+.step::before{counter-increment:step;content:counter(step,decimal-leading-zero);font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.15em}
+.step__title{font-size:clamp(17px,1.3vw,21px);font-weight:600}
+/* 時間線(橫向) */
+.timeline{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:min(1.6vw,var(--s4));position:relative;padding-top:var(--s4)}
+.timeline::before{content:"";position:absolute;top:5px;left:0;right:0;height:1px;background:color-mix(in srgb,var(--fg) 30%,transparent)}
+.tl-node{position:relative;display:flex;flex-direction:column;gap:var(--s1);padding-top:var(--s3)}
+.tl-node::before{content:"";position:absolute;top:0;left:0;width:11px;height:11px;background:var(--accent);transform:translateY(-5px)}
+.tl-node__when{font-family:var(--mono);font-size:13px;letter-spacing:.1em;color:var(--accent)}
+.tl-node__title{font-size:clamp(16px,1.25vw,20px);font-weight:600}
+/* 對比 duo */
+.compare{display:grid;grid-template-columns:1fr 1px 1fr;gap:min(2.4vw,var(--s6));align-items:stretch}
+.compare__rule{background:color-mix(in srgb,var(--fg) 25%,transparent)}
+.compare__side{display:flex;flex-direction:column;gap:var(--s3)}
+/* 圖片容器:標準比例 modifier,佔位底色內建 */
+.frame{position:relative;overflow:hidden;border-radius:var(--radius);background:color-mix(in srgb,var(--fg) 8%,var(--bg));width:100%}
+.frame img{width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.frame.fit-contain img{object-fit:contain;object-position:center}
+.r-21x9{aspect-ratio:21/9;max-height:52vh}
+.r-16x9{aspect-ratio:16/9;max-height:58vh}
+.r-16x10{aspect-ratio:16/10;max-height:56vh}
+.r-4x3{aspect-ratio:4/3;max-height:56vh}
+.r-3x2{aspect-ratio:3/2;max-height:44vh}
+.r-1x1{aspect-ratio:1/1;max-height:40vh}
+.caption{font-family:var(--mono);font-size:13px;color:color-mix(in srgb,var(--fg) 55%,transparent);margin-top:var(--s2);letter-spacing:.04em}
+/* 圖片網格:固定高度,不用 aspect-ratio 以免撐破 */
+.img-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:min(1.4vw,var(--s3))}
+.img-grid .frame{height:26vh;aspect-ratio:auto}
+.img-grid.rows-2 .frame{height:24vh}
+/* HTML 長條圖(數據頁,不依賴外部圖表庫) */
+.bars{display:flex;flex-direction:column;gap:var(--s3)}
+.bar{display:grid;grid-template-columns:minmax(9ch,14ch) 1fr auto;align-items:center;gap:var(--s3)}
+.bar__label{font-size:15px;font-weight:500}
+.bar__track{height:min(3.4vh,26px);background:color-mix(in srgb,var(--fg) 8%,transparent);position:relative}
+.bar__fill{position:absolute;inset:0 auto 0 0;background:var(--accent);width:var(--w,50%)}
+.bar--muted .bar__fill{background:color-mix(in srgb,var(--fg) 30%,transparent)}
+.bar__value{font-family:var(--mono);font-size:14px;min-width:5ch;text-align:right}
+/* callout / badge */
+.callout{border-left:3px solid var(--accent);padding:var(--s2) 0 var(--s2) var(--s4);display:flex;flex-direction:column;gap:var(--s1)}
+.badge{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:.35em .8em;border:1px solid currentColor;border-radius:var(--radius)}
+.badge--accent{background:var(--accent);color:var(--accent-on);border-color:var(--accent)}
+/* 條列(自帶 accent 記號,不用 emoji) */
+.list{display:flex;flex-direction:column;gap:var(--s3)}
+.list li{position:relative;padding-left:var(--s4);font-size:clamp(16px,1.15vw,20px);line-height:1.6}
+.list li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:2px;background:var(--accent)}
+
+/* ============ 6. Motion(零依賴 CSS 動效)============ */
+[data-anim]{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:var(--d,0s)}
+[data-anim="fade"]{transform:none}
+[data-anim="scale"]{transform:scale(.96)}
+[data-anim="left"]{transform:translateX(-18px)}
+.slide.active [data-anim]{opacity:1;transform:none}
+.slide.active .bar__fill{transition:width .8s var(--ease) .3s}
+body.low-power [data-anim],body.low-power .slide.active [data-anim]{opacity:1;transform:none;transition:none}
+@media (prefers-reduced-motion:reduce){
+  [data-anim],.slide.active [data-anim]{opacity:1;transform:none;transition:none}
+  .slide{transition:none}
+}
+
+/* ============ 7. Nav UI ============ */
+#progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;z-index:60;transition:width .3s var(--ease)}
+#hud{position:fixed;right:2.2vw;bottom:2.6vh;z-index:60;display:flex;gap:var(--s4);align-items:baseline;font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:color-mix(in srgb,var(--ink) 55%,transparent);user-select:none}
+#hud .keys{opacity:.7}
+body:has(.slide.active[data-theme="dark"]) #hud,
+body:has(.slide.active[data-theme="hero-dark"]) #hud{color:color-mix(in srgb,var(--dark-fg) 60%,transparent)}
+/* ESC 總覽 */
+body.overview #deck{display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1vw;padding:4vh 3vw;height:100vh;overflow-y:auto;align-content:start}
+body.overview .slide{position:relative;inset:auto;opacity:1;visibility:visible;pointer-events:auto;aspect-ratio:16/9;height:auto;min-height:0;cursor:pointer;outline:1px solid color-mix(in srgb,var(--ink) 20%,transparent);overflow:hidden;padding:2.2vh 1.8vw 2.6vh;zoom:.30}
+body.overview .slide [data-anim]{opacity:1;transform:none}
+body.overview .slide.active{outline:3px solid var(--accent)}
+/* debug 12 欄網格(按 G) */
+body.debug-grid #deck::after{
+  content:"";position:absolute;inset:7vh 6vw 9vh;z-index:55;pointer-events:none;
+  background:repeating-linear-gradient(to right,rgba(255,0,90,.07) 0,rgba(255,0,90,.07) calc(100%/12 - 8px),transparent calc(100%/12 - 8px),transparent calc(100%/12));
+  outline:1px dashed rgba(255,0,90,.5);
+}
+
+/* ============ 8. Print / PDF export ============ */
+@page{size:1280px 720px;margin:0}
+@media print{
+  body{overflow:visible}
+  #deck{width:auto;height:auto}
+  .slide{position:relative;inset:auto;opacity:1;visibility:visible;width:1280px;height:720px;page-break-after:always;padding:50px 77px 65px}
+  .slide [data-anim]{opacity:1;transform:none}
+  #progress,#hud{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="deck">
+<!-- ═══════════════ SLIDES_HERE ═══════════════
+  每頁一個 <section class="slide" data-layout="Lxx" data-theme="...">
+  data-layout ∈ references/layouts.md 登記表(L01–L14)
+  data-theme  ∈ light | dark | hero-light | hero-dark(節奏規則見 design-rules.md)
+  以下兩頁為示例骨架,交付前替換為實際內容
+-->
+
+<section class="slide" data-layout="L01" data-theme="hero-dark">
+  <div class="row" style="justify-content:space-between">
+    <span class="t-kicker">Deck Kicker · 2026</span>
+    <span class="t-meta">@作者</span>
+  </div>
+  <div class="center">
+    <p class="t-kicker headroom" data-anim>[必填] 場合 / 系列</p>
+    <h1 class="t-hero" data-anim style="--d:.08s">[必填] 主標題<br><span class="em">關鍵詞</span>強調</h1>
+    <p class="t-sub" data-anim style="--d:.16s;margin-top:var(--s4)">[必填] 一句副標,說清楚這場分享給誰、為何值得聽。</p>
+  </div>
+  <footer class="slide__footer"><span>[必填] 活動 / 日期</span><span>[必填] 講者</span></footer>
+</section>
+
+<section class="slide" data-layout="L05" data-theme="light">
+  <header class="headroom">
+    <p class="t-kicker">Section · 01</p>
+    <h2 class="t-title">示例:數據卡片頁</h2>
+  </header>
+  <div class="fill"><div class="cols-3">
+    <div class="card card--fill" data-anim>
+      <div class="stat"><span class="stat__value">87<small>%</small></span><span class="stat__label">指標名稱</span><span class="stat__note">來源 / 口徑</span></div>
+    </div>
+    <div class="card card--fill" data-anim style="--d:.08s">
+      <div class="stat"><span class="stat__value">4.2<small>x</small></span><span class="stat__label">指標名稱</span><span class="stat__note">來源 / 口徑</span></div>
+    </div>
+    <div class="card card--accent" data-anim style="--d:.16s">
+      <div class="stat"><span class="stat__value">TOP 1</span><span class="stat__label">最想強調的一項</span><span class="stat__note">單獨換色,只允許一張</span></div>
+    </div>
+  </div></div>
+  <footer class="slide__footer"><span>[必填] Deck 短標</span><span></span></footer>
+</section>
+
+<!-- ═══════════════ /SLIDES_HERE ═══════════════ -->
+</div>
+
+<div id="progress"></div>
+<div id="hud">
+  <span class="counter">01 / 01</span>
+  <span class="keys">←→ 翻頁 · ESC 總覽 · B 靜態 · G 網格</span>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var n=slides.length,cur=0,wheelLock=0;
+  var progress=document.getElementById('progress');
+  var counter=document.querySelector('#hud .counter');
+  function pad(x){return String(x+1).padStart(2,'0')}
+  function go(i,push){
+    if(i<0||i>=n)return;
+    slides[cur].classList.remove('active');
+    cur=i;
+    slides[cur].classList.add('active');
+    counter.textContent=pad(cur)+' / '+pad(n-1);
+    progress.style.width=((cur+1)/n*100)+'%';
+    if(push!==false)history.replaceState(null,'','#'+(cur+1));
+  }
+  function next(){go(cur+1)} function prev(){go(cur-1)}
+  /* 鍵盤 */
+  addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    switch(e.key){
+      case 'ArrowRight':case 'PageDown':case ' ':next();e.preventDefault();break;
+      case 'ArrowLeft':case 'PageUp':prev();e.preventDefault();break;
+      case 'Home':go(0);break; case 'End':go(n-1);break;
+      case 'Escape':document.body.classList.toggle('overview');break;
+      case 'b':case 'B':document.body.classList.toggle('low-power');
+        try{localStorage.setItem('deck-low-power',document.body.classList.contains('low-power')?'1':'')}catch(_){}
+        break;
+      case 'g':case 'G':document.body.classList.toggle('debug-grid');break;
+    }
+  });
+  /* 滾輪(節流) */
+  addEventListener('wheel',function(e){
+    if(document.body.classList.contains('overview'))return;
+    var now=Date.now();if(now-wheelLock<650)return;
+    if(Math.abs(e.deltaY)<18&&Math.abs(e.deltaX)<18)return;
+    wheelLock=now;(e.deltaY>0||e.deltaX>0)?next():prev();
+  },{passive:true});
+  /* 觸控 */
+  var tx=0,ty=0;
+  addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  addEventListener('touchend',function(e){
+    var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))(dx<0?next():prev());
+  },{passive:true});
+  /* 總覽點擊跳頁 */
+  slides.forEach(function(s,i){s.addEventListener('click',function(){
+    if(!document.body.classList.contains('overview'))return;
+    document.body.classList.remove('overview');go(i);
+  })});
+  /* data-anim 自動 stagger:未手寫 --d 的元素按頁內順序補 0.07s 級差 */
+  slides.forEach(function(s){
+    var k=0;
+    s.querySelectorAll('[data-anim]').forEach(function(el){
+      if(!el.style.getPropertyValue('--d'))el.style.setProperty('--d',(k*0.07)+'s');
+      k++;
+    });
+  });
+  /* 還原低功耗偏好 + hash 深連結 */
+  try{if(localStorage.getItem('deck-low-power'))document.body.classList.add('low-power')}catch(_){}
+  var h=parseInt(location.hash.slice(1),10);
+  go(isNaN(h)?0:Math.min(Math.max(h-1,0),n-1),false);
+})();
+</script>
+</body>
+</html>
